@@ -1,0 +1,37 @@
+### VS Code REST Client / JetBrains HTTP Client 용 요청 모음
+@base = http://localhost:8080
+
+### 1. 주문 생성
+POST {{base}}/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{"customer_name": "홍길동", "product_name": "백엔드 강의", "amount": 39000}
+
+### 2. 가상계좌 발급 (응답의 order_no 를 넣으세요)
+POST {{base}}/api/v1/orders/ORD.../virtual-account
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{"bank_code": "S01", "depositor_name": "홍길동"}
+
+### 3. 모의 은행에서 입금 (응답의 payment_key 를 넣으세요)
+POST {{base}}/mock-bank/deposits
+Content-Type: application/json
+
+{"payment_key": "pk_..."}
+
+### 4. 주문 조회
+GET {{base}}/api/v1/orders/ORD...
+
+### 5. 부분 환불
+POST {{base}}/api/v1/orders/ORD.../refunds
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{"amount": 9000, "reason": "부분 환불", "refund_bank_code": "T02", "refund_account_number": "110-123-456789", "refund_holder": "홍길동"}
+
+### 6. 입금 전 취소
+POST {{base}}/api/v1/orders/ORD.../cancel
+Content-Type: application/json
+Idempotency-Key: {{$guid}}

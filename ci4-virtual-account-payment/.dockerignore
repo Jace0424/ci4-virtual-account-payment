@@ -1,0 +1,8 @@
+vendor
+.env
+.git
+build
+writable/*.db
+writable/logs/*.log
+writable/cache/*
+!writable/cache/index.html

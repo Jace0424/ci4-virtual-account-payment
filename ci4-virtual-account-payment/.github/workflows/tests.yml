@@ -1,0 +1,52 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sqlite:
+    name: PHP ${{ matrix.php }} / SQLite
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, mbstring, sqlite3
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer test
+
+  mysql:
+    name: PHP 8.3 / MySQL 8.4
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: tests
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      database_tests_DBDriver: MySQLi
+      database_tests_hostname: 127.0.0.1
+      database_tests_database: tests
+      database_tests_username: root
+      database_tests_password: root
+      database_tests_charset: utf8mb4
+      database_tests_DBCollat: utf8mb4_general_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, mysqli
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer test
